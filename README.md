@@ -26,6 +26,13 @@
 
 参考：[微信数据统计接口调整公告](https://weixin.likn.co/cgi-bin/announce?action=getannouncement&announce_id=11767686371RjuH7&lang=zh_CN&version=)、[微信发表详细数据接口](https://developers.weixin.qq.com/doc/service/api/wedata/news/api_getarticletotaldetail)。
 
+## 补充管理与统计
+
+- `count_drafts` 查询草稿数量；`update_draft_article` 按草稿 ID 与文章序号修改草稿，传入微信完整文章对象。修改为覆盖，不是字段合并，使用前应先查询草稿详情并保留所需字段。
+- `list_published_articles`、`get_published_article` 查询已发表内容（需微信接口权限）。
+- `get_daily_read_statistics`、`get_daily_share_statistics` 分别按一天查询阅读及分享；`get_content_summary` 查询最长 30 天的发表内容汇总。结束日期不能晚于昨日，数据可能延迟，均按微信原始结构返回。
+- 仅使用微信新版统计接口；账号权限不足时微信会返回 48001，不能将权限不足或空响应当成零数据。
+
 ## 默认值三层覆盖（留言开关 / 作者）
 
 两个创建工具都支持 `need_open_comment`（开启留言）、`only_fans_can_comment`（仅粉丝可评论），图文工具另支持 `author`（作者名），按同一三层优先级解析：

@@ -25,9 +25,16 @@ _TOOLS = (
     material_tools.list_drafts,
     material_tools.get_draft,
     material_tools.delete_draft,
+    material_tools.count_drafts,
+    material_tools.update_draft_article,
     publication_tools.submit_publication,
     publication_tools.get_publication_status,
     publication_tools.get_article_statistics,
+    publication_tools.list_published_articles,
+    publication_tools.get_published_article,
+    publication_tools.get_daily_read_statistics,
+    publication_tools.get_daily_share_statistics,
+    publication_tools.get_content_summary,
 )
 
 

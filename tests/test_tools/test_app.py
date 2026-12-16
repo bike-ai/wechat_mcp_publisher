@@ -16,6 +16,8 @@ EXPECTED_TOOLS = {
     "submit_publication",
     "get_publication_status",
     "get_article_statistics",
+    "count_drafts", "update_draft_article", "list_published_articles", "get_published_article",
+    "get_daily_read_statistics", "get_daily_share_statistics", "get_content_summary",
 }
 
 
@@ -28,7 +30,7 @@ def _tool_names() -> list[str]:
 def test_all_tools_registered():
     names = _tool_names()
     assert set(names) == EXPECTED_TOOLS
-    assert len(names) == 8
+    assert len(names) == 15
 
 
 def test_no_token_tool_exposed():

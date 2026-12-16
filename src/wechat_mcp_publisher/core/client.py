@@ -222,6 +222,23 @@ class WeChatClient:
     def get_article_statistics(self, date: str) -> dict[str, Any]:
         return self._request("POST", "/datacube/getarticletotaldetail", json_body={"begin_date": date, "end_date": date})
 
+    def count_drafts(self) -> dict[str, Any]:
+        return self._request("GET", "/cgi-bin/draft/count")
+
+    def update_draft(self, media_id: str, index: int, articles: dict[str, Any]) -> dict[str, Any]:
+        return self._request("POST", "/cgi-bin/draft/update", json_body={"media_id": media_id, "index": index, "articles": articles})
+
+    def list_published(self, offset: int, count: int) -> dict[str, Any]:
+        return self._request("POST", "/cgi-bin/freepublish/batchget", json_body={"offset": offset, "count": count, "no_content": 1})
+
+    def get_published(self, article_id: str) -> dict[str, Any]:
+        return self._request("POST", "/cgi-bin/freepublish/getarticle", json_body={"article_id": article_id})
+
+    def get_statistics(self, endpoint: str, begin_date: str, end_date: str) -> dict[str, Any]:
+        if endpoint not in {"getarticleread", "getarticleshare", "getbizsummary"}:
+            raise ValueError("不支持的统计接口")
+        return self._request("POST", "/datacube/" + endpoint, json_body={"begin_date": begin_date, "end_date": end_date})
+
     def delete_draft(self, media_id: str) -> bool:
         """删除草稿。注意：不连带删除其引用的永久素材（微信行为）。"""
         self._request("POST", "/cgi-bin/draft/delete", json_body={"media_id": media_id})

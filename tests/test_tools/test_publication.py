@@ -31,3 +31,37 @@ def test_invalid_statistics_date_rejected(value):
 def test_empty_identifier_rejected(fn):
     with pytest.raises(ValueError):
         fn("  ")
+
+
+@responses.activate
+def test_additional_endpoints():
+    base = "https://api.weixin.qq.com"
+    responses.post(base + "/cgi-bin/stable_token", json={"access_token": "token", "expires_in": 7200})
+    responses.get(base + "/cgi-bin/draft/count", json={"total_count": 1})
+    responses.post(base + "/cgi-bin/draft/update", json={"errcode": 0})
+    responses.post(base + "/cgi-bin/freepublish/batchget", json={"item": []})
+    responses.post(base + "/cgi-bin/freepublish/getarticle", json={"news_item": []})
+    for endpoint in ("getarticleread", "getarticleshare", "getbizsummary"):
+        responses.post(base + "/datacube/" + endpoint, json={"list": []})
+    client = WeChatClient(Config(app_id="id", app_secret="secret"))
+    assert client.count_drafts()["total_count"] == 1
+    client.update_draft("draft", 0, {"title": "标题"})
+    client.list_published(0, 10)
+    client.get_published("article")
+    for endpoint in ("getarticleread", "getarticleshare", "getbizsummary"):
+        assert client.get_statistics(endpoint, "2026-01-01", "2026-01-01") == {"list": []}
+    assert json.loads(responses.calls[2].request.body) == {"media_id": "draft", "index": 0, "articles": {"title": "标题"}}
+    assert json.loads(responses.calls[3].request.body) == {"offset": 0, "count": 10, "no_content": 1}
+    assert json.loads(responses.calls[4].request.body) == {"article_id": "article"}
+
+
+def test_summary_validation():
+    with pytest.raises(ValueError):
+        publication.get_content_summary("2026-01-01", "2026-02-01")
+    with pytest.raises(ValueError):
+        publication.get_content_summary("2026-01-02", "2026-01-01")
+
+
+def test_published_pagination_validation():
+    with pytest.raises(ValueError):
+        publication.list_published_articles(count=21)

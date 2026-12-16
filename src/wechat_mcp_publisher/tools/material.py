@@ -47,3 +47,16 @@ def delete_draft(media_id: str) -> dict[str, Any]:
         raise ValueError("media_id 不能为空")
     get_client().delete_draft(media_id)
     return {"media_id": media_id, "deleted": True}
+
+
+def count_drafts() -> dict[str, Any]:
+    """查询公众号草稿总数。"""
+    return get_client().count_drafts()
+
+
+def update_draft_article(media_id: str, index: int, article: dict[str, Any]) -> dict[str, Any]:
+    """修改草稿中指定序号的文章，article 为微信完整文章对象，覆盖而非合并。请先查详情保留未改字段。"""
+    media_id = (media_id or "").strip()
+    if not media_id or index < 0 or not isinstance(article, dict) or not article:
+        raise ValueError("需要草稿 ID、非负 index 和完整 article 对象")
+    return get_client().update_draft(media_id, index, article)
