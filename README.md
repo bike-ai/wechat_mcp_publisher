@@ -16,6 +16,16 @@
 
 `access_token` 由内部获取、缓存、失效自愈（`stable_token` + 40001/42001 自动刷新重试一次），**不暴露为工具**。错误统一转为带处置提示的中文信息（如 40164 提示加 IP 白名单、53402 提示换正常尺寸图片），且不含凭据。
 
+## 发表与文章统计（开发分支）
+
+- `submit_publication(media_id)`：通过微信 `freepublish/submit` 提交草稿发表，返回任务 ID；提交成功并不代表发表成功。此能力不是向粉丝群发。
+- `get_publication_status(publish_id)`：查询发表任务状态，确认最终结果。
+- `get_article_statistics(publish_date)`：通过 `datacube/getarticletotaldetail` 按发表日期查询官方详细数据，一次查询一天，最晚为昨日。原样返回微信字段，包含接口实际返回的阅读完成率、平均阅读时长、分享、点赞、留言、收藏、阅读后关注和来源等；数据有延迟且受统计周期、账号权限限制。
+
+接口能力依赖账号类型、认证及微信当前授权。遇到 `48001` 表示该账号无权限；草稿可用不代表发表和统计接口可用。不要将空数据视为零。发表属于公开操作，调用前应核对草稿；本项目不支持粉丝群发。
+
+参考：[微信数据统计接口调整公告](https://weixin.likn.co/cgi-bin/announce?action=getannouncement&announce_id=11767686371RjuH7&lang=zh_CN&version=)、[微信发表详细数据接口](https://developers.weixin.qq.com/doc/service/api/wedata/news/api_getarticletotaldetail)。
+
 ## 默认值三层覆盖（留言开关 / 作者）
 
 两个创建工具都支持 `need_open_comment`（开启留言）、`only_fans_can_comment`（仅粉丝可评论），图文工具另支持 `author`（作者名），按同一三层优先级解析：
@@ -86,7 +96,7 @@ uv run pytest
 ## 范围与已知限制
 
 - **不做 markdown→HTML 转换**：正文入口是 HTML，转换请用你已有的 md→html 工具完成
-- **不做发布**（`freepublish`）：当前只到草稿；发布留给账号认证后扩展
+- **发表与群发不同**：支持提交发表及查询状态，不支持群发推送给粉丝。
 - **账号权限**：个人未认证订阅号实测（2026-08）可正常调用素材/草稿接口、端到端建草稿；个别受限接口仍可能返回 `48001`（错误提示会说明）
 - **封面裁剪**：图片消息（newspic）首图兼作封面，图片过小或比例异常会报 `53402`（1×1 实测失败、600×600 实测通过），请用正常尺寸图片
 - **HTML 微信兼容性**：微信编辑器只认内联样式的 HTML 子集，排版适配由上游转换工具负责，本工具不校验不修复

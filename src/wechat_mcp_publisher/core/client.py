@@ -212,6 +212,16 @@ class WeChatClient:
         )
         return dict(payload)
 
+    def submit_publication(self, media_id: str) -> dict[str, Any]:
+        """提交发表任务，成功返回任务 ID，不代表已经发表。"""
+        return self._request("POST", "/cgi-bin/freepublish/submit", json_body={"media_id": media_id})
+
+    def get_publication_status(self, publish_id: str) -> dict[str, Any]:
+        return self._request("POST", "/cgi-bin/freepublish/get", json_body={"publish_id": publish_id})
+
+    def get_article_statistics(self, date: str) -> dict[str, Any]:
+        return self._request("POST", "/datacube/getarticletotaldetail", json_body={"begin_date": date, "end_date": date})
+
     def delete_draft(self, media_id: str) -> bool:
         """删除草稿。注意：不连带删除其引用的永久素材（微信行为）。"""
         self._request("POST", "/cgi-bin/draft/delete", json_body={"media_id": media_id})

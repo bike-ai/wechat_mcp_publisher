@@ -6,10 +6,12 @@ from mcp.server.mcpserver import MCPServer
 
 from ..tools import draft as draft_tools
 from ..tools import material as material_tools
+from ..tools import publication as publication_tools
 
 _INSTRUCTIONS = """微信公众号草稿发布工具（本地 stdio）。
 
-能力：创建图文/图片消息草稿、查询与删除草稿。
+能力：创建、查询和删除草稿；提交发表、查询发表状态、查询文章详细统计。
+- 发表提交为异步任务，不等同于群发，也不代表发表成功
 - 图文（news）正文吃 HTML：markdown→HTML 请先由其他工具完成
 - 图片消息（newspic）的 content 是纯文本说明，图片在 images 参数里
 - 正文内嵌图片会自动上传到微信并替换链接，无需手动处理
@@ -23,6 +25,9 @@ _TOOLS = (
     material_tools.list_drafts,
     material_tools.get_draft,
     material_tools.delete_draft,
+    publication_tools.submit_publication,
+    publication_tools.get_publication_status,
+    publication_tools.get_article_statistics,
 )
 
 

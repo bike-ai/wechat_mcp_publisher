@@ -13,6 +13,9 @@ EXPECTED_TOOLS = {
     "list_drafts",
     "get_draft",
     "delete_draft",
+    "submit_publication",
+    "get_publication_status",
+    "get_article_statistics",
 }
 
 
@@ -22,10 +25,10 @@ def _tool_names() -> list[str]:
     return [t.name for t in tools]
 
 
-def test_exactly_five_tools_registered():
+def test_all_tools_registered():
     names = _tool_names()
     assert set(names) == EXPECTED_TOOLS
-    assert len(names) == 5
+    assert len(names) == 8
 
 
 def test_no_token_tool_exposed():
